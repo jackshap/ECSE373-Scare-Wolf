@@ -106,6 +106,14 @@ Livestock deaths are a continuous problem for farmers, and our team wanted to de
 
 ### Qualitative Performance
 
+### Failure Mode
+
+![Robot stuck at the fence](failure_mode_fence.gif)
+
+### Without Swivel Camera Velocity Data
+
+![Without swivel camera velocity data](no_swivel_camera.gif)
+
 ### Did We Meet Our Metrics of Success?
 
 ## Conclusion
