@@ -1,65 +1,54 @@
 # ScareWolf
 
-<!-- Title: name of your project -->
-
 ## Team Members and Roles
-> *Describe the roles and responsibilities of each member of your team. For example: Did they help with the implementation of a certain component of the project? Did they analyze or run experiments on the implementation to gather results or data? Did they help plot the data and write up the project description?*
 
-| Team Member | Role | Responsibilities |
-| :--- | :--- | :--- |
-| Alvin Liu | Field Generation and Scene Setup | In charge of field generation and scene setup. He was responsible for the randomly generated trees, ensuring that they were spaced out, and coding the kill animation for the spheres upon contact with our robot. |
-| Kyle Lim | Cameras and Computer Vision | Designed, calibrated, and implemented the cameras and computer vision. Using the color values provided by Alvin, he was able to calibrate the camera to locate trees and the spheres. Additionally, he created the swivel camera which was used to locate and track the sphere in closer ranges. |
-| Jack Shapiro | Robot Design | New robot design. He took the existing KUKA YouBot model from CoppeliaSim, stripped it down to only the components we needed so as to make sure the weight of unnecessary items wasn’t holding us back and coded the new kinematics of the holonomic robot. |
-| Anselm Kabwa | Path Planning | Path Planning design for the robot and the wolf/sphere. His role also involved many levels of testing since the speed and efficiency of the robot reaching the wolf is key to our project. |
+Alvin Liu \- In charge of field generation and scene setup. He was responsible for the randomly generated trees, ensuring that they were spaced out, and coding the kill animation for the spheres upon contact with our robot.
+
+Kyle Lim \- Designed, calibrated, and implemented the cameras and computer vision. Using the color values provided by Alvin, he was able to calibrate the camera to locate trees and the spheres. Additionally, he created the swivel camera which was used to locate and track the sphere in closer ranges.
+
+Jack Shapiro \- New robot design. He took the existing KUKA YouBot model from CoppeliaSim, stripped it down to only the components we needed so as to make sure the weight of unnecessary items wasn’t holding us back and coded the new kinematics of the holonomic robot.
+
+Anselm Kabwa \- Path Planning design for the robot and the wolf/sphere. His role also involved many levels of testing since the speed and efficiency of the robot reaching the wolf is key to our project.
 
 Once we had a final project, we each tested the system and recorded data on different parameter changes in order to ensure that we had maximized our system. All members also helped with the write up and plotting of data for the github.
 
 ## Introduction
 
-> *What is the motivation for choosing this problem? What ECSE 373 robotics concepts are you using to solve this problem? Summarize the final deliverable (i.e. what you will eventually demo).*
-
-Livestock deaths are a continuous problem for farmers, and our team wanted to design a robot to address the issue. With our robot design, the ScareWolf, rather than having to constantly monitor the livestock, a mobile robot would patrol around the fenceline, track a predator, and chase it down once it is identified. The design will utilize potential fields and A* concepts for pathplanning, proportional control for mobility, and computer vision to map out and identify the environment. The final deliverable will be a scene with a pen in the middle with a randomly generated environment with simulated trees to serve as obstacles, and a predator modeled as a blue sphere that makes its way to the middle pen. The designed robot will identify the danger and make its way over to intercept the predator before it reaches the fenceline. The intended goal is for the robot to reach the predator model before the predator reaches the middle pen 100% of the time.
-
-### Motivation
-
-### ECSE 373 Concepts Used
-
-### Final Deliverable
+Livestock deaths are a continuous problem for farmers, and our team wanted to design a robot to address the issue. With our robot design, the ScareWolf, rather than having to constantly monitor the livestock, a mobile robot would patrol around the fenceline, track a predator, and chase it down once it is identified. The design will utilize potential fields and A\* concepts for pathplanning, proportional control for mobility, and computer vision to map out and identify the environment. The final deliverable will be a scene with a pen in the middle with a randomly generated environment with simulated trees to serve as obstacles, and a predator modeled as a blue sphere that makes its way to the middle pen. The designed robot will identify the danger and make its way over to intercept the predator before it reaches the fenceline. The intended goal is for the robot to reach the predator model before the predator reaches the middle pen 100% of the time.
 
 ## Approach
 
-> *What are the main "building blocks" of your system? How did you implement each of them? Why did you choose to implement them this way? How did the ECSE 373 concepts you learned inform your approach to each part? What experiments did you conduct and what data did you gather to measure the performance of the system or define success?*
+There are four main building blocks to our project: random field generation, camera vision, robot and wolf path planning, and the robot itself. Each component was developed independently before being integrated into the overall system. This modular approach allowed us to test individual functionalities, troubleshoot issues more efficiently, and ensure that each component communicated properly with the others.
 
-### Building Blocks
+<!-- PLACEHOLDER (upload file, then remove these comment marks): ![Random field generation](field_generation.gif) -->
 
-#### Random Field Generation
+The first building block that we worked on was random field generation. We used Lua script that executes when the system initializes. Success for this building block was defined visually. The two things that we were looking for were: 1\. Was the seeding truly random and outside of the pen area in the middle? And 2\. Did the sphere go to every edge and random points on those edges?Rather than manually placing obstacles throughout the environment, we wanted to create a different field for each simulation run to make the system more dynamic and test its performance under varying conditions. Furthermore, it aligns with the goal of our robot, which is to be able to defend any farm in an organic environment (meaning trees grow, die, and shift). The script randomly generates between 40 and 60 tree obstacles, represented by static, respondable cuboids, and distributes them throughout the environment. They also come with a sphere top that is randomly colored. This is to represent changes in seasons, with different color trees, making the camera thresholding more interesting. Each obstacle is assigned a randomized X and Y position within predefined boundaries. One issue that we saw during the implementation stage for the random field generation was that if trees were overlapping or too close to each other, the camera and potential field blocks were not functioning properly. To counter this, we also implemented minimum spacing constraints to prevent trees from being placed too close to one another. A sphere is also randomly placed along an edge of the environment, subject to a minimum distance from nearby obstacles. This serves as the target for the robot's movement and allows us to evaluate its ability to navigate an environment with different obstacle configurations. We also implemented cleanup functionality so that previously generated obstacles are removed before a new environment is created.
 
-#### Computer Vision
+The second building block that came next was computer vision. A successful vision system meant that we could properly track the current position of the sphere and locate all of the trees without missing any objects or accidentally finding other items. This came in two systems. First, there is the bird's eye view that initially identifies the trees and locates the sphere. This is a RGB vision sensor that is located at the origin looking down, and placed high enough to successfully view the whole scene. This sensor performs two separate tasks, the first of which is the initial obstacle detection. Since there are multiple obstacles that need to be detected, the sensor will detect the edges where the thresholds are met. The thresholds used for detecting the warm colored trees were red values above 40, red values greater than 1.2 times the green values, and red values 2 times greater than the blue values. Once these edges around each tree were identified in the 512 X 512 pixel resolution, the centroid of the edges were calculated and the pixel position was then translated into the real world coordinate which was then stored as each obstacle centroid and used to determine the repulsive potential fields. For the second function, the overhead camera tracks where the blue sphere is. There is only one blue sphere at a time, so edge detection is not necessary. Using the traditional object detection with a blue threshold of 25, the overhead camera is able to identify all the blue pixels representing the sphere, then calculate the centroid and translate it into the world coordinate, which is constantly being sensed to update the attractive potential field for the robot.
 
-#### Robot and Wolf Path Planning
+However, we were noticing an issue with relying on just the bird's eye view camera, as the robot was often missing the sphere due to the camera delay. Because the camera was catching its current position without any velocity readings, the robot would sometimes go to the sphere’s old position and catch itself behind the sphere. To counteract this, we added a swivel camera that is attached to the top of the robot that spins to face where the camera is steering that serves the purpose of more accurate sphere detection in closer proximity. This vision sensor has the same blue threshold to identify the pixels identifying the blue sphere, but it also incorporates a pixel number threshold so that it does not waste computation power performing its task when the sphere is too far away or hidden behind trees. To determine the distance of the sphere, we can use the known sphere geometry to calculate a predetermined number of pixels that the sphere occupies in the 2D 256 X 256 resolution. Once the robot is steering towards the sphere and the swivel camera senses the blue pixels of the sphere, it counts how many pixels it detects and compares it to the predetermined number to calculate the distance. Additionally, the vision sensor takes the change in position of the sphere as it moves and divides it by the simulation timestep to iteratively calculate its instantaneous velocity using proportional control. The goal for implementing this feature, under the guidance of our instructor, is to get a more accurate reading of the sphere’s position and velocity rather than relying on a vision sensor that overlooks the whole scene. By having a more accurate depiction of the sphere position and movement as the robot gets closer, a smoother and more successful tracking system can be achieved.
 
-<!-- Paste the path planning paragraph here (above the plots, as in the doc) -->
+<!-- PLACEHOLDER (upload file, then remove these comment marks): ![Swivel camera view](swivel_camera_view.png) ![Overhead camera view](overhead_camera_view.png) -->
+
+This implementation was informed by ECSE 373 concepts involving coordinate frames, camera calibration, perspective projection, and homogeneous transformations. In particular, understanding the relationship between camera coordinates and world coordinates was essential for ensuring that the robot could act on information obtained from its camera.
+
+Once both of those building blocks were completed, we could continue onto the third building block, which is the robot and wolf path planning. The objective was to allow the robot and wolf to navigate the randomized environment while responding to the positions of other objects and avoiding obstacles. For the wolf’s movement, we implemented a potential field approach. This method calculates the movement direction based on the combined influence of attractive and repulsive forces. The attractive component directs the wolf toward the middle, while repulsive components encourage it to move away from obstacles and a Gaussian noise function is also added to replicate animal randomness. We felt that a potential field best represented an animal navigating itself through a forest to a desired location. The potential field used adds force to the wolf by subtracting the desired velocity found by the potential field and noise from the current velocity. This desired velocity is capped by magnitude by a maximum speed variable for the sphere. The tree/obstacle locations for the wolf potential field were hard coded in by the tree/obstacle locations and the origin provided the attraction point for the wolf. For these fields we used quadratic conic fields and tested them with various threshold values. A special case for aiding in navigating around obstacles was added where if the velocity and force vector within a margin of error of 5 degrees were at a 180 degree angle from one another then the force would be added at a 90 degree angle from the initial intended force vector. This allows the wolf to better circumvent obstacles that are directly between the wolf and the farm. Without it, the wolf can get stuck bouncing off the obstacle. The robot uses both an A\* algorithm and a potential field algorithm. At first we attempted to only implement a potential field, however the robot found it very hard to navigate around the fence of the farm. The bot would frequently bounce around the fence as in the case of the sphere with its obstacles. Therefore we had to implement an A\* algorithm which navigates the robot to the correct corner where it can then switch to the potential field without getting caught in a loop of bouncing off the fence. This A\* works by activating if the robot and wolf are on opposite sides of the farm and the robot is within a certain threshold of the fence. Then the algorithm uses four corner points around the fence to navigate the robot to the correct corner so that it can then use the potential field without getting caught on the fence. The potential field algorithm was implemented so that the algorithm is reactive to changes in the position of the wolf. All of the centroid position data for the obstacles and the wolf are given by the birds-eye view computer vision code. This data is then used to create a potential field similar to that of the sphere with a maximum velocity but without noise or the subtraction of current velocity. Also all of the navigating of the robot is through the use of a target point that the robot then follows instead  of adding a force to the robot like the wolf. After testing this potential field function we found that the robot can tend to go towards the previous timestep location of the wolf and miss the wolf. To fix this problem, we added the swivel camera to the robot to detect an instantaneous velocity for the wolf so that we can implement an interpolated position across one time step to the attractive field. The idea behind using a camera on the robot instead of just the birds-eye view camera is that it would give us more accurate data since they can be used together for a better value in the real world. We then implemented proportional control to combine both the swivel camera with the birds-eye view camera to give us an accurate velocity of the wolf. This interpolated position refined the potential field to a point at which we were comfortable with it.
 
 ![Wolf Potential Surface](wolf_potential_surface.png) ![Wolf Gradient Map](wolf_gradient_map.png)
 
-<!-- Paste the ECSE 373 topics and experiments paragraphs here (below the plots, as in the doc) -->
+![Camera Vision Position Lag](camera_vision_position_lag.png)
 
-#### The Robot
+The ECSE 373 topics that we covered in this section was path planning using both A\* and potential fields as well as proportional control. We used our judgement from class to figure out the best times to implement and tweak A\* and potential fields. As well we decided on using proportional control from our previous experience using sensors.
 
-### Experiments and Metrics of Success
+The experiments on this section were at first mostly qualitative by visually deciding whether or not the paths were correct. For example, the wolf path planning decision to push it to the sides when it’s bumping off the tree that was after seeing the wolf get caught too many times. The A\* algorithm implementation for moving around the fence was also qualitative as we saw a similar bumping effect that we wanted to get rid off. However, for the velocity interpolation we tested if it had any effect on the performance and we found that it came with a mild increase in performance.
 
-### System Flow Chart
+Finally, the robot itself. This was done in tandem with the rest of the project with the intention of optimizing the abilities of our camera vision. Implementing a drive system that allows the robot to be holonomic minimizes the unnecessary movements to reach the target, giving the robot an advantage for intercepting the wolf given it’s constantly changing their direction. The advantage of a mecanum drive lets us translate in x, translate in y and rotate all at the same time while a typical differential drive needs to stop and rotate before it can move toward a new heading. Our drive train reacts to the wolf as soon as the vision system updates its position. We were able to achieve this drivetrain by utilizing the preset model in CoppeliaSim KUKAYouBot since it comes equipped with four mecanum wheels. We then stripped the preset design of all unnecessary parts including the arm, arm mount, front bumper and front axle joint. Replacing the original collision geometry with a single 10 kg base block allowed for no added weight or interference with contact. A mecanum wheel utilizes simple physics to enable holonomic movement. The wheel consists of a ring of free spinning rollers around its rim set at 45 degrees, essentially forcing each wheel to only be able to move the robot diagonally. When you combine four of these wheels in an X pattern, spinning them in different combinations causes these diagonal pushes to either add together or cancel out, essentially allowing the robot to move forward, backwards, slide sideways or spin in place. Since CoppeliaSim doesn’t simulate each individual roller, every wheel is instead modeled with two joints. The primary axis, the roller joint, is the motorized revolute joint that spins the wheel. The secondary axis, the slipping joint, is a free spinning joint that our script resets to 45 degrees relative to the chassis on every simulation step. Without this reset, the slipping joint would rotate along with the wheel and the 45 degree effect would be lost after a fraction of a turn, leaving the robot unable to strafe. Simple derivation of the inverse kinematics  equations allowed us to properly control the base. The desired body motion into four wheels speeds brings us to the velocity vx, a sideways vy and a turn rate 𝓌, the speed of each wheel is calculated as FL \= (vx \- vy \- L𝓌)/r, RL \= (vx \+vy \- L𝓌)/r, RR \= (vx \- vy \+ L𝓌)/r and FR \= (vx \+ vy \+ L𝓌)/4, where r \= 0.05 m is the wheel radius and L \= lx \+ ly \= 0.387 m is the sum of half the robot’s length and half its width. The rotational term uses lx \+ ly rather than the straight line distance to each wheel, because only the component of each wheel’s motion along its 45 degree drive direction contributes to turning the robot. We also combined the four original wheel scripts from the YouBot into a single Lua script finds the target’s position relative to the robot, scales it by a gain to get the commanded velocity and caps it at 0.3 m/s and 1 rad/s, so the robot slows down smoothly as it approaches the target instead of overshooting it. This target point is the same one that the A\* and potential field planners move around the scene, which kept the interface between path planning and the drive system simple. Before integrating the base with the rest of the project, we tested it on its own by commanding it forward, sideways, backward, diagonally and in full spin. In each of these tests, the robot covered between 89% and 98% of the commanded distance, with no more than 3 mm of sideways drift and less than 1 degree of heading change on the straight moves, and the small shortfall can be attributed to acceleration time and roller slip in the simulation. The redesigned robot gave us a base that could respond immediately to the vision and path planning systems, and it served as the physical link that let the rest of the project act on what the cameras were seeing.
 
-> *Include a summary flow chart of how different components in your implementation interface with each other.*
+![KUKA YouBot and Customized MecanumBot](kuka_youbot_to_mecanumbot.png) ![Swivel camera](swivel_camera.png)
+
+### Flowchart
 
 ![System flow chart](flowchart.png)
-
-### Messages and Data Passed Between Components
-
-| From | To | Message / Data |
-| :--- | :--- | :--- |
-|  |  |  |
-|  |  |  |
 
 ### Required Plugins and Python Packages
 
@@ -77,62 +66,72 @@ Install them with:
 pip install pyzmq numpy cbor2
 ```
 
-### Running the Simulation
-
 ## Results
 
-> *Include images of your final implementation and GIFs of some part of your system in action. Embed videos of your working implementation by first uploading them to YouTube. Go over any quantitative data as a table or graphical plot, talk about the performance qualitatively, and discuss whether the implementation met the team's pre-determined metrics of success. If it did, why was it successful? If it did not, what could have been done instead?*
+**Full system video:** [System.mp4.zip](System.mp4.zip)
 
-### Final Implementation
-
-<!-- ![Final implementation](images/final_scene.png) -->
-
-### System in Action
-
-![Robot intercepting the wolf](robot_intercept.gif)
-
-### Video Demo
-
-<!-- [![Video demo](https://img.youtube.com/vi/VIDEO_ID/0.jpg)](https://www.youtube.com/watch?v=VIDEO_ID) -->
-
-### Quantitative Results
-
-#### Wolf Speed 0.2 m/s, Robot Speed 0.3 m/s
+We measured the success of the ScareWolf design by running the full system over four separate trials of 100 simulated wolves each. The process was replicated using a new field generation as well as a new iteration of trees counting between 40 and 60 as well as having the wolf spawn at random points along the edge of the environment. The speed of the wolf was 0.2 m/s and the speed of the robot was 0.3 m/s. A successful trial was considered when the robot reached the wolf before the wolf reached the fence in the middle of the pen. The overall success rate after each iteration was 75%. We saw that across the trials the higher number of trees is associated with a drop in success rate although qualitatively we also saw that a method of catching the wolves is having them get stuck behind obstacles.
 
 | Attempt | Wolves Intercepted | Success Rate | Number of Trees |
-| :-: | :-: | :-: | :-: |
-| 1 | 69/100 | 69% | 50 |
-| 2 | 75/100 | 75% | 42 |
-| 3 | 75/100 | 75% | 45 |
-| 4 | 81/100 | 81% | 41 |
-| **Average** | **75/100** | **75%** | **44.5** |
+| :---: | :---: | :---: | :---: |
+| **1** | 69/100 | 69% | 50 |
+| **2** | 75/100 | 75% | 42 |
+| **3** | 75/100 | 75% | 45 |
+| **4** | 81/100 | 81% | 41 |
+| **Average** | 75/100 | 75% | 44.5 |
 
-#### Wolf Speed 0.25 m/s, Robot Speed 0.3 m/s
+We then tested increasing the wolf velocity to 0.25 m/s to see how much that affects the amount of wolves intercepted. This data shows how much the speed of the wolf affects our success rate with a drop in success rate of 18.5%. Even in an environment with less average trees the success rate drop is still this much. For us this means when designing an intercepting robot it is important to have a robot that is quicker than the wolf by 50% or more. Else the amount of wolves intercepted goes down a lot with every decrease in speed differential between the robot and wolf.
 
 | Attempt | Wolves Intercepted | Success Rate | Number of Trees |
-| :-: | :-: | :-: | :-: |
-| 1 | 53/100 | 53% | 41 |
-| 2 | 60/100 | 60% | 42 |
-| **Average** | **56.5/100** | **56.5%** | **41.5** |
+| :---: | :---: | :---: | :---: |
+| **1** | 53/100 | 53% | 41 |
+| **2** | 60/100 | 60% | 42 |
+| **Average** | 56.5/100 | 56.5% | 41.5 |
 
-<!-- ![Plot](images/plot.png) -->
-
-### Qualitative Performance
-
-### Failure Mode
+### Failure Modes
 
 ![Robot stuck at the fence](failure_mode_fence.gif)
 
+Sometimes the A\* still doesn’t work from certain positions when a new wolf is spawned in and we still get the bouncing off of the fence. When this happens it misses a couple of wolves until one is spawned on that side which breaks the robot out of the cycle. This is because the robot isn’t entering A\* properly and is still using the potential field from the previous wolf.
+
+Another failure mode is when the wolf was simply spawned too far away from the robot for the robot to catch it by the time that the wolf reaches the farm. The way to mitigate this would be to have a cool down period between the capture of one wolf and the spawning of another. This would give the robot time to return to the middle of the scene.
+
 ### Without Swivel Camera Velocity Data
 
-![Without swivel camera velocity data](no_swivel_camera.gif)
+| Attempt | Wolves Intercepted | Success Rate | Number of Trees |
+| :---: | :---: | :---: | :---: |
+| **1** | 72/100 | 72% | 45 |
 
-### Did We Meet Our Metrics of Success?
+![Without swivel camera velocity data](no_swivel_camera.gif) ![Without swivel camera velocity data](robot_intercept.gif)
+
+### Without A Star
+
+We tried running the simulation without implementing the A\* pathfinding, which brought back the problem of the robot bumping. This problem was reflected in the drop in success rate in comparison to the normal project.
+
+| Attempt | Wolves Intercepted | Success Rate | Number of Trees |
+| :---: | :---: | :---: | :---: |
+| **1** | 65/100 | 65% | 45 |
+
+<!-- PLACEHOLDER (upload file, then remove these comment marks): ![Without A Star](without_a_star_1.gif) ![Without A Star](without_a_star_2.gif) -->
+
+### Without Noise
+
+After testing it appears as though the noise was helping the robot intercept the wolf as without noise there’s an 11% drop in interceptions. This is evident qualitatively as the wolf plots a straighter path towards the farm making it harder to catch,
+
+| Attempt | Wolves Intercepted | Success Rate | Number of Trees |
+| :---: | :---: | :---: | :---: |
+| **1** | 64/100 | 64% | 45 |
+
+<!-- PLACEHOLDER (upload file, then remove these comment marks): ![Without Noise](without_noise.gif) -->
+
+The system performed most successfully when the wolf was spawned in on the same side of the pen as the robot as the bird’s eye camera located the wolf and the trees significantly more reliably. The potential field steered the robot smoothly around the obstacles along with the utilization of the mecanum base gave us access to let the robot strafe and move its direction without first turning to face the wolf. With the utilization of the swivel camera, there was an improved approach we were able to utilize by giving the robot an estimate of the wolf’s velocity, so it was less likely to drive to where the wolf had been instead of where it was going. However, there were still some shortcomings and improvements that could have been made to the design. One of the largest limitations we encountered was the robot’s ability to navigate around the farm’s perimeter. In certain situations, the A\* algorithm would fail to behave as expected, causing the robot to become stuck following the potential field and repeatedly bounce along the fence. Improving the transition between the use of A\* and potential field path planning would be greatly beneficial in improving robot operation. Further improvements to target velocity estimation and predictive path planning could also allow the robot to better anticipate the wolf’s movement and reduce missed interceptions, as well as adding a cooldown period where there are not spawned wolves to allow for the robot to go back to the center.
 
 ## Conclusion
 
-> *Summarize what you did and the result that you achieved. Discuss how the work can be further developed or improved in the future.*
+Throughout this project, we were able to successfully design and implement ScareWolf, an autonomous mobile robot capable of identifying and intercepting a simulated predator in a randomly generated environment. By integrating computer vision, potential field path planning, A\* path planning, proportional control, and a holonomic robot, we were able to develop a system that could identify and detect a moving target, navigate around obstacles, and intercept it before reaching a designated restricted area. The combination of these systems allowed the robot to respond to dynamic changes rather than relying on a predetermined path.
 
-### Summary
+From our testing results, we were able to demonstrate that the system was capable of successful interception for a majority of the simulated trials. With a set wolf velocity of 0.2 m/s and a robot velocity of 0.3 m/s, our design achieved an overall success rate of approximately 75%. We also tried testing how well the system works without adding noise to the sphere so that it travels in a more predictable, smooth line, and the success rate increased as expected. However, we kept the Gaussian noise to simulate a more accurate environment, as wolves in real life typically do travel in a straight line. Additionally, we tested the system with different adjustments to confirm that our current setup yields the most promising results. The first adjustment involved an increased wolf velocity, which resulted in a decreased success rate of approximately 65%. This result demonstrates that the robot’s ability to intercept the target is influenced by the speed of the two parties as well as the starting position of the wolf relative to the robot, indicating that there is a component of chasing involved rather than pure interception. We also performed a trial without the implementation of the swivel camera, which resulted in a decrease in success rate to approximately 72%, demonstrating that the improved accuracy of the sphere tracking in close proximity slightly helps in improving performance. Lastly, we tried another trial without the implementation of A\* when traveling around the pen, which also decreased the performance and success rate, especially in instances where the sphere spawned on the other side of the scene relative to the robot. Although the system was not able to achieve its intended 100% success rate, this project demonstrated that the integration of vision based tracking and reactive path planning using potential fields can effectively intercept moving targets in a dynamic environment, to a certain extent.
 
-### Future Work
+There are still several areas where future work can improve on the real world application of the system. One of the main limitations with this application is that the predator is modeled as a blue sphere for simplicity of this project. The vision sensor can easily pick up the blue as there are no other blue hues that naturally occur in  the scene, so isolating the target was greatly simplified. This is not the case for real world applications, however, and so future work can include modifying and adjusting the threshold parameters of the vision sensor to be able to sense gray hues that actually match those of wolves. Additionally, the bird’s eye view camera was modeled as a stationary vision sensor at a set height. In real life, this camera would be attached to a drone, and so noise would ultimately need to be introduced to slightly shake the camera around, simulating the real world movements.
+
+Overall, this project demonstrated how multiple concepts can be integrated into one robotics project to create an autonomous system designed for dynamic maneuverability. While there are still limitations to the current implementation, ScareWolf provides a foundation for a more advanced autonomous livestock protection system that could potentially be adapted and improved to be fit for use in real-world situations.
