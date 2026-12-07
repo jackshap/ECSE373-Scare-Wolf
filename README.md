@@ -3,6 +3,7 @@
 <!-- Title: name of your project -->
 
 ## Team Members and Roles
+Describe the roles and responsibilities of each member of your team. For example: Did they help with the implementation of a certain component of the project? Did they analyze or run experiments on the implementation to gather results or data? Did they help plot the data and write up the project description?
 
 | Team Member | Role | Responsibilities |
 | :--- | :--- | :--- |
