@@ -84,10 +84,27 @@ Livestock deaths are a continuous problem for farmers, and our team wanted to de
 
 ### Quantitative Results
 
-| Trial | Result | Success Rate |
-| :---: | :---: | :---: |
-|  |  |  |
-|  |  |  |
+We measured the success of the ScareWolf design by running the full system over four separate trials of 100 simulated wolves each. The process was replicated using a new field generation as well as a new iteration of trees counting between 40 and 60 as well as having the wolf spawn at random points along the edge of the environment. The speed of the wolf was 0.2 m/s and the speed of the robot was 0.3 m/s. A successful trial was considered when the robot reached the wolf before the wolf reached the fence in the middle of the pen. The overall success rate after each iteration was 75%. We saw that across the trials the higher number of trees is associated with a drop in success rate although qualitatively we also saw that a method of catching the wolves is having them get stuck behind obstacles.
+
+#### Wolf Speed 0.2 m/s, Robot Speed 0.3 m/s
+
+| Attempt | Wolves Intercepted | Success Rate | Number of Trees |
+| :-: | :-: | :-: | :-: |
+| 1 | 69/100 | 69% | 50 |
+| 2 | 75/100 | 75% | 42 |
+| 3 | 75/100 | 75% | 45 |
+| 4 | 81/100 | 81% | 41 |
+| **Average** | **75/100** | **75%** | **44.5** |
+
+We then tested increasing the wolf velocity to 0.25 m/s to see how much that affects the amount of wolves intercepted. This data shows how much the speed of the wolf affects our success rate with a drop of success rate of 18.5%. Even in an environment with less average trees the success rate drop is still this much. For us this means when designing an intercepting robot it is important to have a robot that is quicker than the wolf by 50% or more. Else the amount of wolves intercepted goes down a lot with every decrease in speed differential.
+
+#### Wolf Speed 0.25 m/s, Robot Speed 0.3 m/s
+
+| Attempt | Wolves Intercepted | Success Rate | Number of Trees |
+| :-: | :-: | :-: | :-: |
+| 1 | 53/100 | 53% | 41 |
+| 2 | 60/100 | 60% | 42 |
+| **Average** | **56.5/100** | **56.5%** | **41.5** |
 
 <!-- ![Plot](images/plot.png) -->
 
