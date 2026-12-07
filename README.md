@@ -32,13 +32,19 @@ Livestock deaths are a continuous problem for farmers, and our team wanted to de
 
 ### Building Blocks
 
-#### Building Block 1
+#### Random Field Generation
 
-#### Building Block 2
+#### Computer Vision
 
-#### Building Block 3
+#### Robot and Wolf Path Planning
 
-#### Building Block 4
+<!-- Paste the path planning paragraph here (above the plots, as in the doc) -->
+
+![Wolf Potential Surface](wolf_potential_surface.png) ![Wolf Gradient Map](wolf_gradient_map.png)
+
+<!-- Paste the ECSE 373 topics and experiments paragraphs here (below the plots, as in the doc) -->
+
+#### The Robot
 
 ### Experiments and Metrics of Success
 
@@ -46,7 +52,7 @@ Livestock deaths are a continuous problem for farmers, and our team wanted to de
 
 > *Include a summary flow chart of how different components in your implementation interface with each other.*
 
-<!-- ![Flow chart](images/flowchart.png) -->
+![System flow chart](flowchart.png)
 
 ### Messages and Data Passed Between Components
 
