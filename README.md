@@ -76,8 +76,7 @@ Livestock deaths are a continuous problem for farmers, and our team wanted to de
 
 ### System in Action
 
-<!-- EXAMPLE GIF: replace the link below with your own GIF. Upload it to the repo (e.g. images/demo.gif), then use ![Demo GIF](images/demo.gif) -->
-![Example GIF](https://commons.wikimedia.org/wiki/Special:FilePath/Earth_rotation.gif)
+![Robot intercepting the wolf](robot_intercept.gif)
 
 ### Video Demo
 
