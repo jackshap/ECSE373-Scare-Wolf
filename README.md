@@ -17,6 +17,7 @@ Once we had a final project, we each tested the system and recorded data on diff
 ## Introduction
 
 > *What is the motivation for choosing this problem? What ECSE 373 robotics concepts are you using to solve this problem? Summarize the final deliverable (i.e. what you will eventually demo).*
+
 Livestock deaths are a continuous problem for farmers, and our team wanted to design a robot to address the issue. With our robot design, the ScareWolf, rather than having to constantly monitor the livestock, a mobile robot would patrol around the fenceline, track a predator, and chase it down once it is identified. The design will utilize potential fields and A* concepts for pathplanning, proportional control for mobility, and computer vision to map out and identify the environment. The final deliverable will be a scene with a pen in the middle with a randomly generated environment with simulated trees to serve as obstacles, and a predator modeled as a blue sphere that makes its way to the middle pen. The designed robot will identify the danger and make its way over to intercept the predator before it reaches the fenceline. The intended goal is for the robot to reach the predator model before the predator reaches the middle pen 100% of the time.
 
 ### Motivation
