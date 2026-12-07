@@ -4,14 +4,14 @@
 
 ## Team Members and Roles
 
-> *Describe the roles and responsibilities of each member of your team. Did they help with the implementation of a certain component of the project? Did they analyze or run experiments on the implementation to gather results or data? Did they help plot the data and write up the project description?*
-
 | Team Member | Role | Responsibilities |
 | :--- | :--- | :--- |
-|  |  |  |
-|  |  |  |
-|  |  |  |
-|  |  |  |
+| Alvin Liu | Field Generation and Scene Setup | In charge of field generation and scene setup. He was responsible for the randomly generated trees, ensuring that they were spaced out, and coding the kill animation for the spheres upon contact with our robot. |
+| Kyle Lim | Cameras and Computer Vision | Designed, calibrated, and implemented the cameras and computer vision. Using the color values provided by Alvin, he was able to calibrate the camera to locate trees and the spheres. Additionally, he created the swivel camera which was used to locate and track the sphere in closer ranges. |
+| Jack Shapiro | Robot Design | New robot design. He took the existing KUKA YouBot model from CoppeliaSim, stripped it down to only the components we needed so as to make sure the weight of unnecessary items wasn’t holding us back and coded the new kinematics of the holonomic robot. |
+| Anselm Kabwa | Path Planning | Path Planning design for the robot and the wolf/sphere. His role also involved many levels of testing since the speed and efficiency of the robot reaching the wolf is key to our project. |
+
+Once we had a final project, we each tested the system and recorded data on different parameter changes in order to ensure that we had maximized our system. All members also helped with the write up and plotting of data for the github.
 
 ## Introduction
 
