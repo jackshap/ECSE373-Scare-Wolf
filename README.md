@@ -57,12 +57,19 @@ Livestock deaths are a continuous problem for farmers, and our team wanted to de
 
 ### Required Plugins and Python Packages
 
-> *List the additional plugins and Python packages required to run the simulation files on CoppeliaSim and Python.*
+The following Python packages are required to run the simulation on CoppeliaSim:
 
-| Plugin / Package | Version | Purpose |
-| :--- | :--- | :--- |
-| CoppeliaSim |  |  |
-|  |  |  |
+| Package | Purpose |
+| :--- | :--- |
+| `pyzmq` | ZeroMQ messaging used by CoppeliaSim's ZMQ Remote API |
+| `numpy` | Array and vector math |
+| `cbor2` | Message encoding used by CoppeliaSim's ZMQ Remote API |
+
+Install them with:
+
+```
+pip install pyzmq numpy cbor2
+```
 
 ### Running the Simulation
 
