@@ -112,7 +112,7 @@ We tried running the simulation without implementing the A\* pathfinding, which 
 | :---: | :---: | :---: | :---: |
 | **1** | 65/100 | 65% | 45 |
 
-<!-- PLACEHOLDER (upload file, then remove these comment marks): ![Without A Star](without_a_star_1.gif) ![Without A Star](without_a_star_2.gif) -->
+![Without A Star](ScareWolf_without_a_star_1.gif) ![Without A Star](ScareWolf_without_a_star_2.gif)
 
 ### Without Noise
 
@@ -122,7 +122,7 @@ After testing it appears as though the noise was helping the robot intercept the
 | :---: | :---: | :---: | :---: |
 | **1** | 64/100 | 64% | 45 |
 
-<!-- PLACEHOLDER (upload file, then remove these comment marks): ![Without Noise](without_noise.gif) -->
+![Without Noise](ScareWolf_without_noise.gif)
 
 The system performed most successfully when the wolf was spawned in on the same side of the pen as the robot as the bird’s eye camera located the wolf and the trees significantly more reliably. The potential field steered the robot smoothly around the obstacles along with the utilization of the mecanum base gave us access to let the robot strafe and move its direction without first turning to face the wolf. With the utilization of the swivel camera, there was an improved approach we were able to utilize by giving the robot an estimate of the wolf’s velocity, so it was less likely to drive to where the wolf had been instead of where it was going. However, there were still some shortcomings and improvements that could have been made to the design. One of the largest limitations we encountered was the robot’s ability to navigate around the farm’s perimeter. In certain situations, the A\* algorithm would fail to behave as expected, causing the robot to become stuck following the potential field and repeatedly bounce along the fence. Improving the transition between the use of A\* and potential field path planning would be greatly beneficial in improving robot operation. Further improvements to target velocity estimation and predictive path planning could also allow the robot to better anticipate the wolf’s movement and reduce missed interceptions, as well as adding a cooldown period where there are not spawned wolves to allow for the robot to go back to the center.
 
